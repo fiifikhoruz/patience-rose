@@ -129,3 +129,30 @@ if(selectedSlug){
  const selectedProduct=products.find(p=>productSlug(p)===selectedSlug);
  if(selectedProduct){renderProducts(selectedProduct.category);showProduct(selectedProduct);}
 }
+
+
+/* Editorial photo galleries. Sections stay hidden until their assets are available. */
+const editorialCollections=[
+ {section:'lookbook',grid:'lookbook-images',files:['lookbook-dtg_6676.webp','lookbook-dtg_6611.webp','lookbook-dtg_6587.webp','lookbook-dtg_6633.webp','lookbook-dtg_6946.webp','lookbook-dtg_6656.webp','lookbook-dtg_6664.webp','lookbook-dtg_6627.webp','lookbook-dtg_6651.webp'],alt:'Patience Rose model wearing collection apparel'},
+ {section:'the-artist',grid:'artist-images',files:['campaign-dtg_6551.webp','campaign-dtg_6572.webp','campaign-dtg_6544.webp','campaign-dtg_6566.webp','campaign-dtg_6542.webp','campaign-dtg_6535.webp'],alt:'Poshguy The Prodigy campaign portrait'},
+ {section:'prodigy-archive',grid:'archive-images',files:['prodigy-prodigy.webp','prodigy-banner.webp','prodigy-tracklist-copy.webp','prodigy-tracklist-2-copy.webp'],alt:'The Prodigy original EP campaign artwork'}
+];
+for(const collection of editorialCollections){
+ const section=document.getElementById(collection.section);
+ const grid=document.getElementById(collection.grid);
+ if(!section||!grid)continue;
+ const first=new Image();
+ first.onload=()=>{
+  collection.files.forEach((filename,i)=>{
+   const figure=document.createElement('figure');
+   const img=document.createElement('img');
+   img.src='assets/editorial/'+filename;
+   img.alt=collection.alt+' '+(i+1);
+   img.loading=i===0?'eager':'lazy';img.decoding='async';
+   img.addEventListener('error',()=>figure.remove(),{once:true});
+   figure.append(img);grid.append(figure);
+  });
+  section.hidden=false;
+ };
+ first.src='assets/editorial/'+collection.files[0];
+}
