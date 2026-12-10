@@ -193,3 +193,20 @@ html,body{max-width:100%;overflow-x:clip}
 @media(max-width:850px){.editorial-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.editorial-head h2{font-size:clamp(59px,10vw,90px)}}
 @media(max-width:700px){.editorial-head{display:block;margin-bottom:28px}.editorial-head>p{font-size:13px;margin-top:20px}.editorial-grid{gap:9px}.editorial-grid-archive{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){.editorial-grid figure img{transition:none}}
+
+
+/* Clickable editorial images and responsive lightbox */
+.editorial-image-button{border:0;background:transparent;padding:0;width:100%;height:100%;display:block;cursor:zoom-in;overflow:hidden}
+.editorial-image-button img{width:100%;height:100%;display:block;object-fit:cover}
+.editorial-image-button:focus-visible{outline:3px solid var(--red);outline-offset:-3px}
+.editorial-lightbox{position:fixed;inset:0;border:0;background:#080808f5;color:#fff;width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;padding:54px clamp(42px,7vw,100px);box-sizing:border-box;overflow:hidden}
+.editorial-lightbox[open]{display:flex;align-items:center;justify-content:center}
+.editorial-lightbox::backdrop{background:#000c}
+.lightbox-image{max-width:100%;max-height:calc(100dvh - 110px);width:auto;height:auto;object-fit:contain;display:block}
+.lightbox-close,.lightbox-prev,.lightbox-next{position:absolute;border:0;background:#181818bb;color:white;cursor:pointer;display:grid;place-items:center;border-radius:50%;z-index:2}
+.lightbox-close{top:14px;right:18px;width:42px;height:42px;font-size:20px}
+.lightbox-prev,.lightbox-next{top:50%;transform:translateY(-50%);width:40px;height:48px;font-size:38px}
+.lightbox-prev{left:12px}.lightbox-next{right:12px}
+.lightbox-close:hover,.lightbox-prev:hover,.lightbox-next:hover{background:var(--red)}
+.lightbox-counter{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);font-size:12px;font-weight:700;letter-spacing:.12em}
+@media(max-width:700px){.editorial-lightbox{padding:55px 30px 48px}.lightbox-image{max-height:calc(100dvh - 115px)}.lightbox-prev,.lightbox-next{width:28px;height:44px;font-size:30px}.lightbox-prev{left:1px}.lightbox-next{right:1px}}
