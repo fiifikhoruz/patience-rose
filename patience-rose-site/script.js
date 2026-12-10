@@ -131,6 +131,47 @@ if(selectedSlug){
 }
 
 
+/* Fullscreen editorial gallery viewer */
+const editorialLightbox=document.getElementById('editorial-lightbox');
+const lightboxImg=editorialLightbox.querySelector('.lightbox-image');
+const lightboxCounter=editorialLightbox.querySelector('.lightbox-counter');
+let activeGallery=[],activeImageIndex=0;
+function updateLightbox(){
+ const image=activeGallery[activeImageIndex];
+ if(!image)return;
+ lightboxImg.src=image.src;
+ lightboxImg.alt=image.alt;
+ lightboxCounter.textContent=(activeImageIndex+1)+' / '+activeGallery.length;
+}
+function openEditorialImage(grid,index){
+ activeGallery=Array.from(grid.querySelectorAll('.editorial-image-button img')).map(img=>({src:img.src,alt:img.alt}));
+ activeImageIndex=index;
+ updateLightbox();
+ editorialLightbox.showModal();
+}
+function advanceEditorialImage(step){
+ if(!editorialLightbox.open||!activeGallery.length)return;
+ activeImageIndex=(activeImageIndex+step+activeGallery.length)%activeGallery.length;
+ updateLightbox();
+}
+editorialLightbox.querySelector('.lightbox-close').addEventListener('click',()=>editorialLightbox.close());
+editorialLightbox.querySelector('.lightbox-prev').addEventListener('click',()=>advanceEditorialImage(-1));
+editorialLightbox.querySelector('.lightbox-next').addEventListener('click',()=>advanceEditorialImage(1));
+editorialLightbox.addEventListener('click',event=>{if(event.target===editorialLightbox)editorialLightbox.close()});
+document.addEventListener('keydown',event=>{
+ if(!editorialLightbox.open)return;
+ if(event.key==='ArrowLeft'){event.preventDefault();advanceEditorialImage(-1)}
+ if(event.key==='ArrowRight'){event.preventDefault();advanceEditorialImage(1)}
+});
+let lightboxTouchX=null;
+editorialLightbox.addEventListener('touchstart',event=>{lightboxTouchX=event.changedTouches[0]?.screenX??null},{passive:true});
+editorialLightbox.addEventListener('touchend',event=>{
+ if(lightboxTouchX===null)return;
+ const difference=(event.changedTouches[0]?.screenX??lightboxTouchX)-lightboxTouchX;
+ if(Math.abs(difference)>45)advanceEditorialImage(difference<0?1:-1);
+ lightboxTouchX=null;
+},{passive:true});
+
 /* Editorial photo galleries. Sections stay hidden until their assets are available. */
 const editorialCollections=[
  {section:'lookbook',grid:'lookbook-images',files:['lookbook-dtg_6676.webp','lookbook-dtg_6611.webp','lookbook-dtg_6587.webp','lookbook-dtg_6633.webp','lookbook-dtg_6946.webp','lookbook-dtg_6656.webp','lookbook-dtg_6664.webp','lookbook-dtg_6627.webp','lookbook-dtg_6651.webp'],alt:'Patience Rose model wearing collection apparel'},
@@ -150,7 +191,12 @@ for(const collection of editorialCollections){
    img.alt=collection.alt+' '+(i+1);
    img.loading=i===0?'eager':'lazy';img.decoding='async';
    img.addEventListener('error',()=>figure.remove(),{once:true});
-   figure.append(img);grid.append(figure);
+   const button=document.createElement('button');
+   button.type='button';button.className='editorial-image-button';
+   button.setAttribute('aria-label','Open '+img.alt+' in large view');
+   button.append(img);
+   button.addEventListener('click',()=>openEditorialImage(grid,Array.from(grid.querySelectorAll('.editorial-image-button')).indexOf(button)));
+   figure.append(button);grid.append(figure);
   });
   section.hidden=false;
  };
